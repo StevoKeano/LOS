@@ -129,7 +129,7 @@ def plot_cross_section(point1, point2):
 
     # Draw the line between Point 1 and Point 2
     ax2.plot([0, distance_km], [p1_elevation, p2_elevation], color='black', label='Line from Point 1 to Point 2')
-    step = 1 * distance_km / 5
+    step = 5 * distance_km / 5
     ray_info = []
 
     # Generate distance array
@@ -144,7 +144,7 @@ def plot_cross_section(point1, point2):
 
     # Use tqdm to create a progress bar
     with tqdm(total=90, desc="Processing rays") as pbar:
-        while angle > -89:
+        while angle > -89.9:
             # Calculate the angle for the ray
             angle = np.degrees(np.arctan2(current_elevation - p1_elevation, distance_km))  # Angle in degrees
 
