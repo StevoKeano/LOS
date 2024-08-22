@@ -6,3 +6,4 @@ folium==0.14.0
 streamlit-folium==0.7.0
 srtm.py==0.3.7
 tqdm==4.64.1
+setuptools>=57.0.0  # Ensures setuptools is available
