@@ -4,40 +4,59 @@ from pages.coordinate_picker import map_point_picker  # Import the map point pic
 from pages.process_coordinates import plot_cross_section  # Import the plot cross-section function
 
 def main():
-    # Load last settings
+    # Initialize session state for debug mode
+    if 'debug_mode' not in st.session_state:
+        st.session_state.debug_mode = False
+
+    # Create a toggle for debug mode in the sidebar
+    st.sidebar.header("Settings")  # Optional: Add a header for clarity
+    st.session_state.debug_mode = st.sidebar.checkbox("Enable Debug Mode", value=st.session_state.debug_mode)    # Load last settings
     last_settings = load_last_settings()
-    
-    st.title("Line of Sight Analysis Tool")
-    
+
+    # Initialize session state for debug mode
+    st.title("Line of Sight Analysis Tool")    
+
     # Option to pick points from a map or input manually
     use_map = st.radio("Do you want to pick points from a map?", ("Yes", "No"))
 
     if use_map == "Yes":
-        # Use the map point picker function
-        point1, point2 = map_point_picker(last_settings)
-        if point1 and point2:  # Check if points were returned
-            if st.button("Generate Cross Section"):
-                st.write("Button clicked!")  # Debugging output
-                with st.spinner("Generating cross section..."):
-                    plot_cross_section(point1, point2)
+        map_point_picker(last_settings)  # This will handle the point selection and plotting
     else:
         # Input for Point 1
         st.subheader("Enter details for Point 1:")
-        lat1 = st.number_input(f"Enter latitude (default {last_settings['point1']['lat']}):", 
-                                value=last_settings['point1']['lat'])
-        lon1 = st.number_input(f"Enter longitude (default {last_settings['point1']['lon']}):", 
-                                value=last_settings['point1']['lon'])
-        height1 = st.number_input(f"Enter height above ground in meters (default {last_settings['point1']['height']}):", 
-                                   value=last_settings['point1']['height'])
+        lat1 = st.number_input(
+            f"Enter latitude (default {last_settings['point1']['lat']}):", 
+            value=last_settings['point1']['lat'], 
+            key="lat1"  # Unique key for latitude input
+        )
+        lon1 = st.number_input(
+            f"Enter longitude (default {last_settings['point1']['lon']}):", 
+            value=last_settings['point1']['lon'], 
+            key="lon1"  # Unique key for longitude input
+        )
+        height1 = st.number_input(
+            f"Enter height above ground in meters (default {last_settings['point1']['height']}):", 
+            value=last_settings['point1']['height'], 
+            key="height1"  # Unique key for height input
+        )
 
         # Input for Point 2
         st.subheader("Enter details for Point 2:")
-        lat2 = st.number_input(f"Enter latitude (default {last_settings['point2']['lat']}):", 
-                                value=last_settings['point2']['lat'])
-        lon2 = st.number_input(f"Enter longitude (default {last_settings['point2']['lon']}):", 
-                                value=last_settings['point2']['lon'])
-        height2 = st.number_input(f"Enter height above ground in meters (default {last_settings['point2']['height']}):", 
-                                   value=last_settings['point2']['height'])
+        lat2 = st.number_input(
+            f"Enter latitude (default {last_settings['point2']['lat']}):", 
+            value=last_settings['point2']['lat'], 
+            key="lat2"  # Unique key for latitude input
+        )
+        lon2 = st.number_input(
+            f"Enter longitude (default {last_settings['point2']['lon']}):", 
+            value=last_settings['point2']['lon'], 
+            key="lon2"  # Unique key for longitude input
+        )
+        height2 = st.number_input(
+            f"Enter height above ground in meters (default {last_settings['point2']['height']}):", 
+            value=last_settings['point2']['height'], 
+            key="height2"  # Unique key for height input
+        )
 
         # Update settings
         point1 = {
@@ -56,7 +75,6 @@ def main():
 
         # Generate the cross-section
         if st.button("Generate Cross Section"):
-            st.write("Button clicked!")  # Debugging output
             with st.spinner("Generating cross section..."):
                 plot_cross_section(point1, point2)
 

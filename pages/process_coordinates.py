@@ -7,9 +7,74 @@ from matplotlib.patches import Circle
 from cartopy.mpl.gridliner import LONGITUDE_FORMATTER, LATITUDE_FORMATTER
 import matplotlib.colors as colors
 import srtm  # Import the SRTM module
-
+from tqdm import tqdm
 # Assuming srtm is imported from your module 
 # pip install https://files.pythonhosted.org/packages/e6/07/1dc35011d5e68b6c873632fe07a517a1ad484bf4757ae4736320c4cab8ef/SRTM.py-0.3.7.tar.gz
+# process_coordinates.py
+
+
+import numpy as np
+import math
+import streamlit as st
+
+def find_intersection(ray_start, ray_end, elevations, distances):
+    """
+    Find the intersection between a ray and an elevation profile.
+    
+    :param ray_start: (x, y) coordinates of the ray's start point
+    :param ray_end: (x, y) coordinates of the ray's end point
+    :param elevations: array of elevation values
+    :param distances: array of corresponding distances
+    :return: (x, y) coordinates of the intersection point and the horizontal component,
+             or None if no intersection
+    """
+    x1, y1 = ray_start
+    x2, y2 = ray_end
+    
+    # Calculate the slope (m) and y-intercept (b) of the ray
+    m = (y2 - y1) / (x2 - x1)
+    b = y1 - m * x1
+    
+    if st.session_state.debug_mode:    # Debugging output
+        st.write(f"Ray Start: ({x1}, {y1}), Ray End: ({x2}, {y2})")
+        st.write(f"Slope (m): {m}, Intercept (b): {b}")
+
+    # Calculate the y-values of the ray at each distance
+    ray_y = m * distances + b
+    
+    # Check for sign changes to find intersections
+    signs = np.sign(ray_y - elevations)
+    sign_changes = np.where(np.diff(signs) != 0)[0]
+    
+    if st.session_state.debug_mode:    # Debugging output
+        st.write(f"Signs: {signs}")
+        st.write(f"Sign Changes Indices: {sign_changes}")
+
+    if len(sign_changes) > 0:
+         # Get the index just before the intersection
+        idx = sign_changes[0]
+        
+        # Calculate intersection point
+        x_intersect = distances[idx] + (distances[idx + 1] - distances[idx]) * \
+                      (ray_y[idx] - elevations[idx]) / \
+                      ((elevations[idx + 1] - elevations[idx]) - (ray_y[idx + 1] - ray_y[idx]))
+        y_intersect = m * x_intersect + b
+        
+        # Calculate lengths
+        ray_length = math.sqrt((x2 - x1)**2 + (y2 - y1)**2)
+        intersection_length = math.sqrt((x_intersect - x1)**2 + (y_intersect - y1)**2)
+        horizontal_component = x_intersect - x1
+        
+        if st.session_state.debug_mode:    # Debugging output        # Debugging output for intersection details
+            st.write(f"Intersection Point: ({x_intersect:.2f}, {y_intersect:.2f})")
+            st.write(f"Ray Length: {ray_length:.2f}, Intersection Length: {intersection_length:.2f}, Horizontal Component: {horizontal_component:.2f}")
+        
+        return x_intersect, y_intersect, horizontal_component
+    
+    if st.session_state.debug_mode:    # Debugging output        # Debugging output for intersection details
+        st.write("No intersection found.")
+    return None
+
 def plot_cross_section(point1, point2):
     st.write("Starting plot_cross_section function...")
 
@@ -64,13 +129,92 @@ def plot_cross_section(point1, point2):
 
     # Draw the line between Point 1 and Point 2
     ax2.plot([0, distance_km], [p1_elevation, p2_elevation], color='black', label='Line from Point 1 to Point 2')
+    step = 1 * distance_km / 5
+    ray_info = []
 
-    # Additional plotting logic...
-    ax2.set_title('Elevation Profile')
+    # Generate distance array
+    distances = np.linspace(0, distance_km, num=100)
+
+    # Draw subsequent lines from Point 1 to 50 feet below Point 2 until elevation reaches 0
+    current_elevation = p2_elevation
+    ray_number = 0  # Initialize ray number
+    angle = 0  # Initialize
+
+    st.write("Starting ray tracing...")
+
+    # Use tqdm to create a progress bar
+    with tqdm(total=90, desc="Processing rays") as pbar:
+        while angle > -89:
+            # Calculate the angle for the ray
+            angle = np.degrees(np.arctan2(current_elevation - p1_elevation, distance_km))  # Angle in degrees
+
+            if st.session_state.debug_mode:    # Debugging output
+                st.write(f"Processing ray {ray_number + 1} at angle {angle:.2f} degrees")
+
+            # Calculate ray end point
+            ray_end = (distance_km, current_elevation)
+
+            # Find intersection
+            intersection_point = find_intersection((0, p1_elevation), ray_end, elevations, distances)
+            current_km = distance_km
+            if intersection_point:
+                x_intersect, y_intersect, horizontal_component = intersection_point
+                # Plot the ray up to the intersection point
+                ax2.plot([0, x_intersect], [p1_elevation, y_intersect], color='black', alpha=0.3)
+                # Store ray information
+                ray_info.append((ray_number + 1, angle, horizontal_component))
+                if st.session_state.debug_mode:    # Debugging output
+                    st.write(f"Ray {ray_number + 1} intersects at {x_intersect:.2f} km")
+                current_km = x_intersect
+            else:
+                # If no intersection, plot the full ray
+                ax2.plot([0, distance_km], [p1_elevation, current_elevation], color='black', alpha=0.3)
+                ray_info.append((ray_number + 1, angle, distance_km))
+                if st.session_state.debug_mode:    # Debugging output                
+                    st.write(f"Ray {ray_number + 1} does not intersect")
+                current_km = distance_km
+            
+            # Decrease current elevation by 50 feet (converted to meters)
+            current_elevation -= step * distance_km / current_km
+
+            ray_number += 1  # Increment ray number
+            pbar.update(1)  # Update progress bar
+
+    st.write("Ray tracing completed.")
+
+    ax2.axhline(y=p1_elevation, color='red', linestyle='--', label='Point 1 Height')
+    ax2.axhline(y=p2_elevation, color='green', linestyle='--', label='Point 2 Height')
+
+    # Add labels for Point 1 and Point 2 with coordinates
+    ax2.text(0, p1_elevation + 5, f'Point 1\n({point1["lat"]:.6f}, {point1["lon"]:.6f})', 
+             color='red', fontsize=10, ha='center')
+    ax2.text(distance_km, 
+             p2_elevation + 5, f'Point 2\n({point2["lat"]:.6f}, {point2["lon"]:.6f})', 
+             color='green', fontsize=10, ha='center')
+
+    ax2.set_title('Elevation Profile with Rays Towards Point 2')
     ax2.set_xlabel('Distance (km)')
     ax2.set_ylabel('Elevation (m)')
-    ax2.legend()
     ax2.grid()
+    ax2.legend()
+
+    # Plot intersection points on the map
+    for _, _, intersection_distance in ray_info:
+        # Calculate the position of the intersection point
+        frac = intersection_distance / distance_km
+        lat = point1['lat'] + frac * (point2['lat'] - point1['lat'])
+        lon = point1['lon'] + frac * (point2['lon'] - point1['lon'])
+        ax1.plot(lon, lat, 'ko', markersize=3, transform=ccrs.PlateCarree())
+
+    ax1.set_title('Map with Intersection Points')
+    ax1.legend()
+
+    # Print the ray information table
+    if st.session_state.debug_mode:    # Debugging output
+        st.write("\nRay Number | Angle (degrees) | Intersection Distance (km)")
+        st.write("---------------------------------------------------------")
+        for ray_num, angle, intersection_distance in ray_info:
+            st.write(f"{ray_num:>10} | {angle:>15.2f} | {intersection_distance:>25.2f}")
 
     plt.tight_layout()
     st.pyplot(fig)
@@ -227,30 +371,4 @@ def plot_los_map(los_map, elevations, center_lat, center_lon, point1, point2, ma
 
     return fig
 
-def find_intersection(ray_start, ray_end, elevations, distances):
-    x1, y1 = ray_start
-    x2, y2 = ray_end
-    
-    m = (y2 - y1) / (x2 - x1)
-    b = y1 - m * x1
-    
-    ray_y = m * distances + b
-    
-    signs = np.sign(ray_y - elevations)
-    sign_changes = np.where(np.diff(signs) != 0)[0]
-    
-    if len(sign_changes) > 0:
-        idx = sign_changes[0]
-        
-        x_intersect = distances[idx] + (distances[idx+1] - distances[idx]) * \
-                      (ray_y[idx] - elevations[idx]) / \
-                      ((elevations[idx+1] - elevations[idx]) - (ray_y[idx+1] - ray_y[idx]))
-        y_intersect = m * x_intersect + b
-        
-        ray_length = math.sqrt((x2 - x1)**2 + (y2 - y1)**2)
-        intersection_length = math.sqrt((x_intersect - x1)**2 + (y_intersect - y1)**2)
-        horizontal_component = x_intersect - x1
-        
-        return x_intersect, y_intersect, horizontal_component
-    
-    return None
+

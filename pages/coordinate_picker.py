@@ -1,13 +1,8 @@
 import streamlit as st
 import folium
-from streamlit_folium import folium_static, st_folium
-import json
-import os
-import streamlit as st
-import folium
 from streamlit_folium import st_folium
-from utils import save_settings, load_last_settings # Import the save_settings function
-from pages.process_coordinates import plot_cross_section  # Import the plot_cross_section function
+from utils import save_settings, load_last_settings
+from pages.process_coordinates import plot_cross_section
 
 def map_point_picker(last_settings):
     st.title("Map Point Picker")
@@ -23,7 +18,7 @@ def map_point_picker(last_settings):
         st.session_state.last_clicked = None
 
     # Point selection with a unique key
-    st.session_state.selected_point = st.radio("Select Point", ["Point 1", "Point 2"], key=f"point_selector_{st.session_state.selected_point}")
+    st.session_state.selected_point = st.radio("Select Point", ["Point 1", "Point 2"], index=0 if st.session_state.selected_point == "Point 1" else 1)
 
     # Create a folium map
     m = folium.Map(location=[st.session_state.point1['lat'], st.session_state.point1['lon']], zoom_start=10)
@@ -82,12 +77,13 @@ def map_point_picker(last_settings):
         st.success("Settings saved successfully!")
 
         # Call plot_cross_section directly
-        plot_cross_section(st.session_state.point1, st.session_state.point2)  # Call the function with the updated points
+        plot_cross_section(st.session_state.point1, st.session_state.point2)
         st.session_state.coordinates_picked = True  # Indicate that coordinates have been picked
 
         return st.session_state.point1, st.session_state.point2  # Return the updated points
 
     return None, None  # Return None if not done yet
+
 st.set_page_config(page_title="Coordinate Picker", layout="wide")
 
 initial_settings = load_last_settings()
