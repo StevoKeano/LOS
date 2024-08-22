@@ -17,6 +17,7 @@ import time
 import tkinter as tk
 from tkinter import ttk
 import tkintermapview
+import math
 
 # Initialize SRTM data
 srtm_data = get_data()
@@ -302,12 +303,6 @@ def plot_los_map(los_map, elevations, center_lat, center_lon, point1, point2, ma
 
     plt.show()
 
-import numpy as np
-import matplotlib.pyplot as plt
-from tqdm import tqdm  # Import tqdm for progress bar
-
-import numpy as np
-import math
 
 def find_intersection(ray_start, ray_end, elevations, distances):
     """
