@@ -1,7 +1,7 @@
 streamlit==1.20.0
 numpy==1.23.5
 matplotlib==3.6.2
-cartopy==0.20.2  # Trying a different version
+#cartopy==0.20.2  # Trying a different version
 folium==0.14.0
 streamlit-folium==0.7.0
 srtm.py==0.3.7
