@@ -1,9 +1,9 @@
 streamlit==1.20.0
 numpy==1.23.5
 matplotlib==3.6.2
-cartopy==0.18.0  # Trying an older version
+cartopy==0.20.3  # Use a stable version
 folium==0.14.0
 streamlit-folium==0.7.0
 srtm.py==0.3.7
 tqdm==4.64.1
-setuptools>=65.0.0
+setuptools>=65.0.0,<68.0.0  # Specify a compatible version of setuptools
