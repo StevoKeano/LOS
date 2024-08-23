@@ -1,82 +1,118 @@
 ﻿import streamlit as st
-from utils import load_last_settings, save_settings  # Load and save settings
-from pages.coordinate_picker import map_point_picker  # Import the map point picker function
-from pages.process_coordinates import plot_cross_section  # Import the plot cross-section function
+import folium
+from streamlit_folium import st_folium
+import srtm
+import json
+import os
+from los_analysis import line_of_sight, plot_cross_section
+from utils import get_elevation_data
+
+def load_last_settings():
+    """Load the last used settings from a JSON file."""
+    if os.path.exists('last_settings.json'):
+        with open('last_settings.json', 'r') as f:
+            return json.load(f)
+    return {
+        "point1": {"lat": 40.7128, "lon": -74.0060, "height": 10.0},
+        "point2": {"lat": 40.7484, "lon": -73.9857, "height": 10.0}
+    }
+
+def save_settings(settings):
+    """Save the current settings to a JSON file."""
+    with open('last_settings.json', 'w') as f:
+        json.dump(settings, f)
 
 def main():
-    # Initialize session state for debug mode
-    if 'debug_mode' not in st.session_state:
-        st.session_state.debug_mode = False
+    st.title("Line of Sight Analysis")
 
-    # Create a toggle for debug mode in the sidebar
-    st.sidebar.header("Settings")  # Optional: Add a header for clarity
-    st.session_state.debug_mode = st.sidebar.checkbox("Enable Debug Mode", value=st.session_state.debug_mode)    # Load last settings
+    # Load last settings
     last_settings = load_last_settings()
 
-    # Initialize session state for debug mode
-    st.title("Line of Sight Analysis Tool")    
+    # Initialize session state variables
+    if 'debug_mode' not in st.session_state:
+        st.session_state.debug_mode = False
+    if 'analysis_done' not in st.session_state:
+        st.session_state.analysis_done = False
+    if 'point1' not in st.session_state:
+        st.session_state.point1 = last_settings['point1']
+    if 'point2' not in st.session_state:
+        st.session_state.point2 = last_settings['point2']
+    if 'elevation_data' not in st.session_state:  # Initialize elevation_data in session state
+        st.session_state.elevation_data = None
 
-    # Option to pick points from a map or input manually
-    use_map = st.radio("Do you want to pick points from a map?", ("Yes", "No"))
+    # Debug mode toggle
+    st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode)
 
-    if use_map == "Yes":
-        map_point_picker(last_settings)  # This will handle the point selection and plotting
+    # Radio buttons to select which point to edit
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"))
+
+    # Coordinate Picker for Point 1 and Point 2
+    if point_selection == "Point 1":
+        st.subheader("Point 1")
+        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1")
+        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1")
+        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1")
     else:
-        # Input for Point 1
-        st.subheader("Enter details for Point 1:")
-        lat1 = st.number_input(
-            f"Enter latitude (default {last_settings['point1']['lat']}):", 
-            value=last_settings['point1']['lat'], 
-            key="lat1"  # Unique key for latitude input
-        )
-        lon1 = st.number_input(
-            f"Enter longitude (default {last_settings['point1']['lon']}):", 
-            value=last_settings['point1']['lon'], 
-            key="lon1"  # Unique key for longitude input
-        )
-        height1 = st.number_input(
-            f"Enter height above ground in meters (default {last_settings['point1']['height']}):", 
-            value=last_settings['point1']['height'], 
-            key="height1"  # Unique key for height input
-        )
+        st.subheader("Point 2")
+        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2")
+        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
+        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
-        # Input for Point 2
-        st.subheader("Enter details for Point 2:")
-        lat2 = st.number_input(
-            f"Enter latitude (default {last_settings['point2']['lat']}):", 
-            value=last_settings['point2']['lat'], 
-            key="lat2"  # Unique key for latitude input
-        )
-        lon2 = st.number_input(
-            f"Enter longitude (default {last_settings['point2']['lon']}):", 
-            value=last_settings['point2']['lon'], 
-            key="lon2"  # Unique key for longitude input
-        )
-        height2 = st.number_input(
-            f"Enter height above ground in meters (default {last_settings['point2']['height']}):", 
-            value=last_settings['point2']['height'], 
-            key="height2"  # Unique key for height input
-        )
+    # Show map with markers for Point 1 and Point 2
+    map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
+                  (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
+    m = folium.Map(location=map_center, zoom_start=12)
 
-        # Update settings
-        point1 = {
-            'lat': lat1,
-            'lon': lon1,
-            'height': height1
+    # Add markers for Point 1 and Point 2
+    folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
+                  popup='Point 1', icon=folium.Icon(color='red')).add_to(m)
+    folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
+                  popup='Point 2', icon=folium.Icon(color='blue')).add_to(m)
+
+    # Capture mouse click coordinates
+    clicked_coords = st_folium(m, width=700, height=500, returned_objects=["last_clicked"])
+
+    # Update coordinates based on mouse click
+    if clicked_coords is not None and "last_clicked" in clicked_coords:
+        last_clicked = clicked_coords["last_clicked"]
+        if last_clicked is not None:  # Check if last_clicked is not None
+            lat = last_clicked.get("lat")
+            lon = last_clicked.get("lng")
+            if lat is not None and lon is not None:  # Ensure lat and lon are valid
+                if point_selection == "Point 1":
+                    st.session_state.point1['lat'] = lat
+                    st.session_state.point1['lon'] = lon
+                else:
+                    st.session_state.point2['lat'] = lat
+                    st.session_state.point2['lon'] = lon
+
+    # Button to generate analysis
+    if st.button("Generate Analysis"):
+        # Perform line of sight analysis
+        st.session_state.elevation_data = get_elevation_data()  # Store elevation data in session state
+        los_result = line_of_sight(st.session_state.point1['lat'], st.session_state.point1['lon'], 
+                                   st.session_state.point2['lat'], st.session_state.point2['lon'], 
+                                   st.session_state.point1['height'], st.session_state.point2['height'], 
+                                   st.session_state.elevation_data)
+        st.session_state.analysis_done = True
+        st.session_state.los_result = los_result  # Store result in session state
+
+        # Save settings after analysis
+        settings_to_save = {
+            "point1": st.session_state.point1,
+            "point2": st.session_state.point2
         }
-        point2 = {
-            'lat': lat2,
-            'lon': lon2,
-            'height': height2
-        }
+        save_settings(settings_to_save)
 
-        # Save the new settings
-        save_settings({"point1": point1, "point2": point2})
+    # Display results if analysis has been done
+    if st.session_state.analysis_done:
+        st.subheader("Analysis Results")
+        st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
+        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
-        # Generate the cross-section
-        if st.button("Generate Cross Section"):
-            with st.spinner("Generating cross section..."):
-                plot_cross_section(point1, point2)
+        if st.session_state.debug_mode:
+            st.subheader("Debug Information")
+            # Add your debug output here
 
 if __name__ == "__main__":
     main()
