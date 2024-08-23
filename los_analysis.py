@@ -6,6 +6,43 @@ from branca.colormap import LinearColormap
 import streamlit as st
 from utils import haversine_distance
 
+
+import numpy as np
+import matplotlib.pyplot as plt
+import folium
+from streamlit_folium import st_folium
+from utils import haversine_distance
+
+def ray_tracing(start, end, elevations, distances):
+    """
+    Perform ray tracing from start to end and find intersections with elevation data.
+    
+    :param start: (lat, lon) coordinates of the start point
+    :param end: (lat, lon) coordinates of the end point
+    :param elevations: array of elevation values
+    :param distances: array of corresponding distances
+    :return: List of intersection points
+    """
+    intersections = []
+    x1, y1 = start
+    x2, y2 = end
+    
+    # Calculate the slope (m) and y-intercept (b) of the ray
+    m = (y2 - y1) / (x2 - x1)
+    b = y1 - m * x1
+    
+    # Calculate ray y-values at each distance
+    ray_y = m * distances + b
+    
+    # Check for intersections
+    for i in range(len(elevations) - 1):
+        if (ray_y[i] >= elevations[i] and ray_y[i + 1] < elevations[i + 1]) or (ray_y[i] < elevations[i] and ray_y[i + 1] >= elevations[i + 1]):
+            intersection_x = distances[i] + (distances[i + 1] - distances[i]) * (ray_y[i] - elevations[i]) / ((elevations[i + 1] - elevations[i]) - (ray_y[i + 1] - ray_y[i]))
+            intersection_y = m * intersection_x + b
+            intersections.append((intersection_x, intersection_y))
+    
+    return intersections
+
 def line_of_sight(start_lat, start_lon, end_lat, end_lon, start_height, end_height, elevation_data):
     try:
         start_elev = elevation_data.get_elevation(start_lat, start_lon)
@@ -54,32 +91,33 @@ def plot_cross_section(point1, point2, elevation_data):
     # Create a Folium map
     center_lat = (point1['lat'] + point2['lat']) / 2
     center_lon = (point1['lon'] + point2['lon']) / 2
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=10)
+    m = folium.Map(location=[center_lat, center_lon], zoom_start=12)
 
     # Add markers for Point 1 and Point 2
     folium.Marker([point1['lat'], point1['lon']], popup='Point 1', icon=folium.Icon(color='red')).add_to(m)
     folium.Marker([point2['lat'], point2['lon']], popup='Point 2', icon=folium.Icon(color='blue')).add_to(m)
 
-    # Draw a line between Point 1 and Point 2
-    folium.PolyLine(locations=[[point1['lat'], point1['lon']], [point2['lat'], point2['lon']]], color="red", weight=2, opacity=0.8).add_to(m)
+    # Perform ray tracing
+    distances = np.linspace(0, distance_km, num=100)
+    intersections = ray_tracing((point1['lat'], point1['lon']), (point2['lat'], point2['lon']), elevations, distances)
 
-    # Create the cross-section plot
-    fig, ax = plt.subplots(figsize=(15, 7))
+    # Plot intersections on the map
+    for (x, y) in intersections:
+        # Convert distance back to latitude and longitude
+        frac = x / distance_km
+        lat = point1['lat'] + frac * (point2['lat'] - point1['lat'])
+        lon = point1['lon'] + frac * (point2['lon'] - point1['lon'])
+        folium.CircleMarker([lat, lon], radius=5, color='green', fill=True, fill_opacity=0.6).add_to(m)
 
     # Plot elevation profile
+    fig, ax = plt.subplots(figsize=(15, 7))
     ax.plot(np.linspace(0, distance_km, num=100), elevations, color='blue', label='Elevation Profile')
 
-    # Get the height of Point 1 and Point 2
-    p1_elevation = point1['height'] + elevation_data.get_elevation(point1['lat'], point1['lon'])
-    p2_elevation = point2['height'] + elevation_data.get_elevation(point2['lat'], point2['lon'])
+    # Draw rays
+    for (x, y) in intersections:
+        ax.plot([0, x], [point1['height'], y], color='black', alpha=0.5)
 
-    st.write(f"Point 1 elevation: {p1_elevation:.2f} m")
-    st.write(f"Point 2 elevation: {p2_elevation:.2f} m")
-
-    # Draw the line between Point 1 and Point 2
-    ax.plot([0, distance_km], [p1_elevation, p2_elevation], color='black', label='Line from Point 1 to Point 2')
-
-    ax.set_title('Elevation Profile')
+    ax.set_title('Elevation Profile with Rays')
     ax.set_xlabel('Distance (km)')
     ax.set_ylabel('Elevation (m)')
     ax.grid()
