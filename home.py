@@ -59,7 +59,7 @@ def main():
     st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode)
 
     # Radio buttons to select which point to edit
-    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="Select_point12"))
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="Select_point12")
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
