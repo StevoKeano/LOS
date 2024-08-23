@@ -77,8 +77,6 @@ def line_of_sight(start_lat, start_lon, end_lat, end_lon, start_height, end_heig
         return False
 
 def plot_cross_section(point1, point2, elevation_data):
-    st.write("Starting plot_cross_section function...")
-
     # Generate elevation profile
     latitudes = np.linspace(point1['lat'], point2['lat'], num=100)
     longitudes = np.linspace(point1['lon'], point2['lon'], num=100)
@@ -86,7 +84,6 @@ def plot_cross_section(point1, point2, elevation_data):
 
     # Calculate the total distance between the two points
     distance_km = haversine_distance(point1['lat'], point1['lon'], point2['lat'], point2['lon'])
-    st.write(f"Total distance between points: {distance_km:.2f} km")
 
     # Create a Folium map
     center_lat = (point1['lat'] + point2['lat']) / 2
