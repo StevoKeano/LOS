@@ -1,38 +1,43 @@
-﻿import streamlit as st
-import importlib
+﻿# File: environment_check.py
 
-# List of required packages for Cartopy
-required_packages = {
-    "cartopy": "Cartopy is a library for cartographic projections and geospatial data visualization.",
-    "geos": "GEOS is required for geometric operations.",
-    "shapely": "Shapely is used for manipulation and analysis of planar geometric objects.",
-    "pyshp": "PyShp is for reading and writing ESRI Shapefiles.",
-    "pyproj": "Pyproj is a Python interface to PROJ.",
-    "matplotlib": "Matplotlib is required for plotting.",
-    "pillow": "Pillow is used for image processing.",
-    "scipy": "SciPy is a library for scientific computing.",
-    "owslib": "OWSLib is for working with OGC web services.",
-    "fiona": "Fiona is for reading and writing vector data.",
-}
+import streamlit as st
+import sys
+import os
+import subprocess
 
-# Function to check if a package is installed
-def check_package(package_name):
+def run_command(command):
     try:
-        importlib.import_module(package_name)
-        return True
-    except ImportError:
-        return False
+        result = subprocess.run(command, capture_output=True, text=True, shell=True)
+        return result.stdout
+    except Exception as e:
+        return f"Error running command: {e}"
 
-# Streamlit app
-st.title("Cartopy Dependency Checker")
+st.title("Environment Checker")
 
-st.write("Checking for required packages for Cartopy...")
+st.write(f"Python version: {sys.version}")
+st.write(f"Python executable: {sys.executable}")
 
-# Check each package and display the results
-for package, description in required_packages.items():
-    if check_package(package):
-        st.success(f"✅ {package} is installed. {description}")
-    else:
-        st.error(f"❌ {package} is NOT installed. {description}")
+st.subheader("Installed Packages")
+pip_list = run_command(f"{sys.executable} -m pip list")
+st.code(pip_list)
 
-st.write("If any packages are missing, please install them using pip or conda.")
+st.subheader("Cartopy Information")
+cartopy_info = run_command(f"{sys.executable} -m pip show cartopy")
+if "Name: cartopy" in cartopy_info:
+    st.success("Cartopy is installed")
+    st.code(cartopy_info)
+else:
+    st.error("Cartopy is not installed")
+
+st.subheader("Environment Variables")
+env_vars = os.environ
+for key, value in env_vars.items():
+    st.write(f"{key}: {value}")
+
+st.subheader("Directory Contents")
+dir_contents = run_command("ls -la /mount/src/los")
+st.code(dir_contents)
+
+st.subheader("Requirements.txt Contents")
+req_contents = run_command("cat /mount/src/los/requirements.txt")
+st.code(req_contents)
