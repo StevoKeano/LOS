@@ -2,27 +2,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 import folium
 from streamlit_folium import st_folium
-from branca.colormap import LinearColormap
+from utils import haversine_distance
 import streamlit as st
-from utils import haversine_distance
-
-
-import numpy as np
-import matplotlib.pyplot as plt
-import folium
-from streamlit_folium import st_folium
-from utils import haversine_distance
 
 def ray_tracing(start, end, elevations, distances):
-    """
-    Perform ray tracing from start to end and find intersections with elevation data.
-    
-    :param start: (lat, lon) coordinates of the start point
-    :param end: (lat, lon) coordinates of the end point
-    :param elevations: array of elevation values
-    :param distances: array of corresponding distances
-    :return: List of intersection points
-    """
     intersections = []
     x1, y1 = start
     x2, y2 = end
@@ -77,10 +60,20 @@ def line_of_sight(start_lat, start_lon, end_lat, end_lon, start_height, end_heig
         return False
 
 def plot_cross_section(point1, point2, elevation_data):
+    # Debugging output for points
+    if st.session_state.debug_mode:
+        st.write("Plotting cross section...")
+        st.write("Point 1:", point1)
+        st.write("Point 2:", point2)
+
     # Generate elevation profile
     latitudes = np.linspace(point1['lat'], point2['lat'], num=100)
     longitudes = np.linspace(point1['lon'], point2['lon'], num=100)
     elevations = [elevation_data.get_elevation(lat, lon) for lat, lon in zip(latitudes, longitudes)]
+
+    # Debugging output for elevations
+    if st.session_state.debug_mode:
+        st.write("Elevations:", elevations)
 
     # Calculate the total distance between the two points
     distance_km = haversine_distance(point1['lat'], point1['lon'], point2['lat'], point2['lon'])
@@ -97,6 +90,10 @@ def plot_cross_section(point1, point2, elevation_data):
     # Perform ray tracing
     distances = np.linspace(0, distance_km, num=100)
     intersections = ray_tracing((point1['lat'], point1['lon']), (point2['lat'], point2['lon']), elevations, distances)
+
+    # Debugging output for intersections
+    if st.session_state.debug_mode:
+        st.write("Intersections found:", intersections)
 
     # Plot intersections on the map
     for (x, y) in intersections:
