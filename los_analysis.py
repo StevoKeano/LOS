@@ -128,7 +128,10 @@ def plot_cross_section(point1, point2, elevation_data):
     # Display the Folium map
     st_folium(m, width=700, height=500)
 
+    if st.session_state.debug_mode:
+        st.write("# Folium map displayed, now Display the matplotlib figure")
     # Display the matplotlib figure
     st.pyplot(fig)
-
+    if st.session_state.debug_mode:
+        st.write("# Displayed the matplotlib figure")
     st.write("plot_cross_section function completed.")
