@@ -3,10 +3,9 @@ import folium
 from streamlit_folium import st_folium
 import json
 import os
-import numpy as np
 import uuid  # For generating unique keys
 from los_analysis import line_of_sight, plot_cross_section
-from utils import get_elevation_data, haversine_distance
+from utils import get_elevation_data
 
 def load_last_settings():
     """Load the last used settings from a JSON file."""
@@ -52,14 +51,11 @@ def main():
         folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
                       popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
 
-    # Display the map
-    st_folium(st.session_state.map, width=700, height=500)
-
     # Debug mode toggle
     st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode)
 
     # Radio buttons to select which point to edit
-    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="Select_point12")
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
@@ -74,7 +70,7 @@ def main():
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
     # Capture mouse click coordinates
-    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"],key="last_clicked")
+    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"], key="last_clicked")
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
