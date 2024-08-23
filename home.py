@@ -3,6 +3,7 @@ import folium
 from streamlit_folium import st_folium
 import json
 import os
+import uuid  # Import the uuid module
 from los_analysis import line_of_sight, plot_cross_section
 from utils import get_elevation_data
 
@@ -57,22 +58,22 @@ def main():
     st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")  # Correct implementation
 
     # Radio buttons to select which point to edit
-    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key=str(uuid.uuid4()))  # Use a new UUID for the key
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
         st.subheader("Point 1")  # Static component
-        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1")
-        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1")
-        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1")
+        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key=str(uuid.uuid4()))  # New UUID for Latitude
+        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key=str(uuid.uuid4()))  # New UUID for Longitude
+        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key=str(uuid.uuid4()))  # New UUID for Height
     else:
         st.subheader("Point 2")  # Static component
-        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2")
-        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
-        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
+        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key=str(uuid.uuid4()))  # New UUID for Latitude
+        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key=str(uuid.uuid4()))  # New UUID for Longitude
+        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key=str(uuid.uuid4()))  # New UUID for Height
 
     # Capture mouse click coordinates
-    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"])
+    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"],key=str(uuid.uuid4()))
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
