@@ -51,14 +51,20 @@ def main():
         folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
                       popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
 
-    # Display the map only once
+    # Display the map
     st_folium(st.session_state.map, width=700, height=500)
 
     # Debug mode toggle
     st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")  # Correct implementation
 
     # Radio buttons to select which point to edit
-    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key=str(uuid.uuid4()))  # Use a new UUID for the key
+    if 'selected_point' not in st.session_state:
+        st.session_state.selected_point = "Point 1"  # Default selection
+
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection", index=0 if st.session_state.selected_point == "Point 1" else 1)
+
+    # Update the selected point in session state
+    st.session_state.selected_point = point_selection
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
