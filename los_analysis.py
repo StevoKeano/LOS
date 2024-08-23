@@ -123,7 +123,8 @@ def plot_cross_section(point1, point2, elevation_data):
     ax.set_ylabel('Elevation (m)')
     ax.grid()
     ax.legend()
-
+    if st.session_state.debug_mode:
+        st.write(" # Display the Folium map")
     # Display the Folium map
     st_folium(m, width=700, height=500)
 
