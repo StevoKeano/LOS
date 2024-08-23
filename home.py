@@ -23,7 +23,7 @@ def save_settings(settings):
         json.dump(settings, f)
 
 def main():
-    st.title("Line of Sight Analysis")
+    st.title("Line of Sight Analysis")  # Static component
 
     # Load last settings
     last_settings = load_last_settings()
@@ -40,19 +40,20 @@ def main():
     if 'elevation_data' not in st.session_state:  # Initialize elevation_data in session state
         st.session_state.elevation_data = None
 
-    st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
+    # Debug mode toggle
+    st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
 
     # Radio buttons to select which point to edit
     point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
-        st.subheader("Point 1")
+        st.subheader("Point 1")  # Static component
         st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1")
         st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1")
         st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1")
     else:
-        st.subheader("Point 2")
+        st.subheader("Point 2")  # Static component
         st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2")
         st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
@@ -86,7 +87,7 @@ def main():
                     st.session_state.point2['lon'] = lon
 
     # Button to generate analysis
-    if st.button("Generate Analysis"):
+    if st.button("Generate Analysis", key="generate_analysis"):  # Optional key for button
         # Perform line of sight analysis
         st.session_state.elevation_data = get_elevation_data()  # Store elevation data in session state
         los_result = line_of_sight(st.session_state.point1['lat'], st.session_state.point1['lon'], 
@@ -105,12 +106,12 @@ def main():
 
     # Display results if analysis has been done
     if st.session_state.analysis_done:
-        st.subheader("Analysis Results")
+        st.subheader("Analysis Results")  # Static component
         st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
         plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
         if st.session_state.debug_mode:
-            st.subheader("Debug Information")
+            st.subheader("Debug Information")  # Static component
             # Add your debug output here
 
 if __name__ == "__main__":
