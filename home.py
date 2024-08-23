@@ -3,7 +3,7 @@ import folium
 from streamlit_folium import st_folium
 import json
 import os
-import uuid  # Import the uuid module
+import uuid  # Import the uuid module for generating unique keys
 from los_analysis import line_of_sight, plot_cross_section
 from utils import get_elevation_data
 
@@ -51,7 +51,7 @@ def main():
         folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
                       popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
 
-    # Display the map
+    # Display the map only once
     st_folium(st.session_state.map, width=700, height=500)
 
     # Debug mode toggle
@@ -73,7 +73,7 @@ def main():
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key=str(uuid.uuid4()))  # New UUID for Height
 
     # Capture mouse click coordinates
-    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"],key=str(uuid.uuid4()))
+    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"])
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
