@@ -32,7 +32,7 @@ def main():
     if 'debug_mode' not in st.session_state:
         st.session_state.debug_mode = False
     if 'analysis_done' not in st.session_state:
-        st.session_state.analysis_done = False
+        st.session_state.analysis_done = False  # Ensure this is initialized
     if 'point1' not in st.session_state:
         st.session_state.point1 = last_settings['point1']
     if 'point2' not in st.session_state:
@@ -86,33 +86,45 @@ def main():
                     st.session_state.point2['lat'] = lat
                     st.session_state.point2['lon'] = lon
 
-# Button to generate analysis
-if st.button("Generate Analysis", key="generate_analysis"):  # Optional key for button
-    # Perform line of sight analysis
-    st.session_state.elevation_data = get_elevation_data()  # Store elevation data in session state
-    los_result = line_of_sight(st.session_state.point1['lat'], st.session_state.point1['lon'], 
-                               st.session_state.point2['lat'], st.session_state.point2['lon'], 
-                               st.session_state.point1['height'], st.session_state.point2['height'], 
-                               st.session_state.elevation_data)
-    st.session_state.analysis_done = True
-    st.session_state.los_result = los_result  # Store result in session state
+    # Button to generate analysis
+    if st.button("Generate Analysis", key="generate_analysis"):  # Optional key for button
+        # Debugging output before analysis
+        if st.session_state.debug_mode:
+            st.write("Generating analysis...")
+            st.write("Point 1:", st.session_state.point1)
+            st.write("Point 2:", st.session_state.point2)
 
-    # Save settings after analysis
-    settings_to_save = {
-        "point1": st.session_state.point1,
-        "point2": st.session_state.point2
-    }
-    save_settings(settings_to_save)
+        # Perform line of sight analysis
+        st.session_state.elevation_data = get_elevation_data()  # Store elevation data in session state
+        los_result = line_of_sight(st.session_state.point1['lat'], st.session_state.point1['lon'], 
+                                   st.session_state.point2['lat'], st.session_state.point2['lon'], 
+                                   st.session_state.point1['height'], st.session_state.point2['height'], 
+                                   st.session_state.elevation_data)
+        st.session_state.analysis_done = True
+        st.session_state.los_result = los_result  # Store result in session state
 
-# Display results if analysis has been done
-if st.session_state.analysis_done:
-    st.subheader("Analysis Results")  # Static component
-    st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
-    
-    # Call plot_cross_section only if it hasn't been called before
-    if not hasattr(st.session_state, 'plot_cross_section_called'):
-        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
-        st.session_state.plot_cross_section_called = True  # Set flag to indicate it has been called
+        # Save settings after analysis
+        settings_to_save = {
+            "point1": st.session_state.point1,
+            "point2": st.session_state.point2
+        }
+        save_settings(settings_to_save)
+
+    # Display results if analysis has been done
+    if st.session_state.analysis_done:
+        st.subheader("Analysis Results")  # Static component
+        st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
+        
+        # Debugging output after analysis
+        if st.session_state.debug_mode:
+            st.write("Analysis completed.")
+            st.write("Elevation Data:", st.session_state.elevation_data)
+            st.write("Line of Sight Result:", st.session_state.los_result)
+
+        # Call plot_cross_section only if it hasn't been called before
+        if not hasattr(st.session_state, 'plot_cross_section_called'):
+            plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
+            st.session_state.plot_cross_section_called = True  # Set flag to indicate it has been called
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
