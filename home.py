@@ -60,18 +60,19 @@ def main():
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
     # Show map with markers for Point 1 and Point 2
-    map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
-                  (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
-    m = folium.Map(location=map_center, zoom_start=12)
+    if st.session_state.map is None:  # Create the map only if it doesn't exist
+        map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
+                      (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
+        st.session_state.map = folium.Map(location=map_center, zoom_start=12)
 
-    # Add markers for Point 1 and Point 2
-    folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
-                  popup='Point 1', icon=folium.Icon(color='red')).add_to(m)
-    folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
-                  popup='Point 2', icon=folium.Icon(color='blue')).add_to(m)
+        # Add markers for Point 1 and Point 2
+        folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
+                      popup='Point 1', icon=folium.Icon(color='red')).add_to(st.session_state.map)
+        folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
+                      popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
 
     # Capture mouse click coordinates
-    clicked_coords = st_folium(m, width=700, height=500, returned_objects=["last_clicked"])
+    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"])
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
@@ -122,15 +123,17 @@ def main():
             st.write("Elevation Data:", st.session_state.elevation_data)
             st.write("Line of Sight Result:", st.session_state.los_result)
 
-        # Debugging before calling plot_cross_section
-        if st.session_state.debug_mode:
-            st.write("Calling plot_cross_section...")
-            st.write("Point 1 State:", st.session_state.point1)
-            st.write("Point 2 State:", st.session_state.point2)
-            st.write("Elevation Data State:", st.session_state.elevation_data)
+        # Update the map with new points or information
+        if st.session_state.map is not None:
+            # Clear previous markers if necessary
+            st.session_state.map = folium.Map(location=map_center, zoom_start=12)  # Reset map if needed
+            folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
+                          popup='Point 1', icon=folium.Icon(color='red')).add_to(st.session_state.map)
+            folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
+                          popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
 
-        # Call plot_cross_section
-        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
+            # Display the updated map
+            st_folium(st.session_state.map, width=700, height=500)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
