@@ -112,7 +112,11 @@ def main():
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
-            # Add your debug output here
+            st.write("Debug Mode is ON")  # Indicate that debug mode is active
+            st.write("Point 1:", st.session_state.point1)
+            st.write("Point 2:", st.session_state.point2)
+            st.write("Elevation Data:", st.session_state.elevation_data)
+            st.write("Analysis Result:", st.session_state.los_result)
 
 if __name__ == "__main__":
     main()
