@@ -110,6 +110,8 @@ def plot_cross_section(point1, point2, elevation_data):
     fig, ax = plt.subplots(figsize=(15, 7))
     ax.plot(np.linspace(0, distance_km, num=100), elevations, color='blue', label='Elevation Profile')
 
+    if st.session_state.debug_mode:
+        st.write("    # Draw rays")
     # Draw rays
     for (x, y) in intersections:
         if st.session_state.debug_mode:
