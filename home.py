@@ -38,9 +38,11 @@ def main():
         st.session_state.point2 = last_settings['point2']
     if 'elevation_data' not in st.session_state:  # Initialize elevation_data in session state
         st.session_state.elevation_data = None
+    if 'map' not in st.session_state:  # Initialize map in session state
+        st.session_state.map = None
 
     # Debug mode toggle
-    st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
+    st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")  # Correct implementation
 
     # Radio buttons to select which point to edit
     point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
@@ -120,14 +122,12 @@ def main():
             st.write("Elevation Data:", st.session_state.elevation_data)
             st.write("Line of Sight Result:", st.session_state.los_result)
 
-        # Debugging before calling plot_cross_section
-        if st.session_state.debug_mode:
-            st.write("Calling plot_cross_section...")
-            st.write("Point 1 State:", st.session_state.point1)
-            st.write("Point 2 State:", st.session_state.point2)
-            st.write("Elevation Data State:", st.session_state.elevation_data)
+        # Check if the map already exists in session state
+        if 'map' not in st.session_state:
+            st.session_state.map = m  # Store the created map in session state
 
-        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
+        # Display the stored map
+        st_folium(st.session_state.map, width=700, height=500)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
