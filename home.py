@@ -1,82 +1,38 @@
-import streamlit as st
-from utils import load_last_settings, save_settings  # Load and save settings
-from pages.coordinate_picker import map_point_picker  # Import the map point picker function
-from pages.process_coordinates import plot_cross_section  # Import the plot cross-section function
+﻿import streamlit as st
+import importlib
 
-def main():
-    # Initialize session state for debug mode
-    if 'debug_mode' not in st.session_state:
-        st.session_state.debug_mode = False
+# List of required packages for Cartopy
+required_packages = {
+    "cartopy": "Cartopy is a library for cartographic projections and geospatial data visualization.",
+    "geos": "GEOS is required for geometric operations.",
+    "shapely": "Shapely is used for manipulation and analysis of planar geometric objects.",
+    "pyshp": "PyShp is for reading and writing ESRI Shapefiles.",
+    "pyproj": "Pyproj is a Python interface to PROJ.",
+    "matplotlib": "Matplotlib is required for plotting.",
+    "pillow": "Pillow is used for image processing.",
+    "scipy": "SciPy is a library for scientific computing.",
+    "owslib": "OWSLib is for working with OGC web services.",
+    "fiona": "Fiona is for reading and writing vector data.",
+}
 
-    # Create a toggle for debug mode in the sidebar
-    st.sidebar.header("Settings")  # Optional: Add a header for clarity
-    st.session_state.debug_mode = st.sidebar.checkbox("Enable Debug Mode", value=st.session_state.debug_mode)    # Load last settings
-    last_settings = load_last_settings()
+# Function to check if a package is installed
+def check_package(package_name):
+    try:
+        importlib.import_module(package_name)
+        return True
+    except ImportError:
+        return False
 
-    # Initialize session state for debug mode
-    st.title("Line of Sight Analysis Tool")    
+# Streamlit app
+st.title("Cartopy Dependency Checker")
 
-    # Option to pick points from a map or input manually
-    use_map = st.radio("Do you want to pick points from a map?", ("Yes", "No"))
+st.write("Checking for required packages for Cartopy...")
 
-    if use_map == "Yes":
-        map_point_picker(last_settings)  # This will handle the point selection and plotting
+# Check each package and display the results
+for package, description in required_packages.items():
+    if check_package(package):
+        st.success(f"✅ {package} is installed. {description}")
     else:
-        # Input for Point 1
-        st.subheader("Enter details for Point 1:")
-        lat1 = st.number_input(
-            f"Enter latitude (default {last_settings['point1']['lat']}):", 
-            value=last_settings['point1']['lat'], 
-            key="lat1"  # Unique key for latitude input
-        )
-        lon1 = st.number_input(
-            f"Enter longitude (default {last_settings['point1']['lon']}):", 
-            value=last_settings['point1']['lon'], 
-            key="lon1"  # Unique key for longitude input
-        )
-        height1 = st.number_input(
-            f"Enter height above ground in meters (default {last_settings['point1']['height']}):", 
-            value=last_settings['point1']['height'], 
-            key="height1"  # Unique key for height input
-        )
+        st.error(f"❌ {package} is NOT installed. {description}")
 
-        # Input for Point 2
-        st.subheader("Enter details for Point 2:")
-        lat2 = st.number_input(
-            f"Enter latitude (default {last_settings['point2']['lat']}):", 
-            value=last_settings['point2']['lat'], 
-            key="lat2"  # Unique key for latitude input
-        )
-        lon2 = st.number_input(
-            f"Enter longitude (default {last_settings['point2']['lon']}):", 
-            value=last_settings['point2']['lon'], 
-            key="lon2"  # Unique key for longitude input
-        )
-        height2 = st.number_input(
-            f"Enter height above ground in meters (default {last_settings['point2']['height']}):", 
-            value=last_settings['point2']['height'], 
-            key="height2"  # Unique key for height input
-        )
-
-        # Update settings
-        point1 = {
-            'lat': lat1,
-            'lon': lon1,
-            'height': height1
-        }
-        point2 = {
-            'lat': lat2,
-            'lon': lon2,
-            'height': height2
-        }
-
-        # Save the new settings
-        save_settings({"point1": point1, "point2": point2})
-
-        # Generate the cross-section
-        if st.button("Generate Cross Section"):
-            with st.spinner("Generating cross section..."):
-                plot_cross_section(point1, point2)
-
-if __name__ == "__main__":
-    main()
+st.write("If any packages are missing, please install them using pip or conda.")
