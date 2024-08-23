@@ -41,9 +41,7 @@ def main():
         st.session_state.elevation_data = None
 
     # Debug mode toggle
-    # Set the checkbox value based on session state before creating the widget
-    debug_mode_value = st.session_state.debug_mode
-    st.session_state.debug_mode = st.checkbox("Debug Mode", value=debug_mode_value, key="debug_mode")
+    st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
 
     # Radio buttons to select which point to edit
     point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
