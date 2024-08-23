@@ -2,29 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import folium
 from streamlit_folium import st_folium
-from utils import haversine_distance
+from branca.colormap import LinearColormap
 import streamlit as st
-
-def ray_tracing(start, end, elevations, distances):
-    intersections = []
-    x1, y1 = start
-    x2, y2 = end
-    
-    # Calculate the slope (m) and y-intercept (b) of the ray
-    m = (y2 - y1) / (x2 - x1)
-    b = y1 - m * x1
-    
-    # Calculate ray y-values at each distance
-    ray_y = m * distances + b
-    
-    # Check for intersections
-    for i in range(len(elevations) - 1):
-        if (ray_y[i] >= elevations[i] and ray_y[i + 1] < elevations[i + 1]) or (ray_y[i] < elevations[i] and ray_y[i + 1] >= elevations[i + 1]):
-            intersection_x = distances[i] + (distances[i + 1] - distances[i]) * (ray_y[i] - elevations[i]) / ((elevations[i + 1] - elevations[i]) - (ray_y[i + 1] - ray_y[i]))
-            intersection_y = m * intersection_x + b
-            intersections.append((intersection_x, intersection_y))
-    
-    return intersections
+from utils import haversine_distance
 
 def line_of_sight(start_lat, start_lon, end_lat, end_lon, start_height, end_height, elevation_data):
     try:
@@ -60,78 +40,55 @@ def line_of_sight(start_lat, start_lon, end_lat, end_lon, start_height, end_heig
         return False
 
 def plot_cross_section(point1, point2, elevation_data):
-    # Debugging output for points
-    if st.session_state.debug_mode:
-        st.write("Plotting cross section...")
-        st.write("Point 1:", point1)
-        st.write("Point 2:", point2)
+    st.write("Starting plot_cross_section function...")
 
     # Generate elevation profile
     latitudes = np.linspace(point1['lat'], point2['lat'], num=100)
     longitudes = np.linspace(point1['lon'], point2['lon'], num=100)
     elevations = [elevation_data.get_elevation(lat, lon) for lat, lon in zip(latitudes, longitudes)]
 
-    # Debugging output for elevations
-    if st.session_state.debug_mode:
-        st.write("Elevations:", elevations)
-
     # Calculate the total distance between the two points
     distance_km = haversine_distance(point1['lat'], point1['lon'], point2['lat'], point2['lon'])
+    st.write(f"Total distance between points: {distance_km:.2f} km")
 
     # Create a Folium map
     center_lat = (point1['lat'] + point2['lat']) / 2
     center_lon = (point1['lon'] + point2['lon']) / 2
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=12)
+    m = folium.Map(location=[center_lat, center_lon], zoom_start=10)
 
     # Add markers for Point 1 and Point 2
     folium.Marker([point1['lat'], point1['lon']], popup='Point 1', icon=folium.Icon(color='red')).add_to(m)
     folium.Marker([point2['lat'], point2['lon']], popup='Point 2', icon=folium.Icon(color='blue')).add_to(m)
 
-    # Perform ray tracing
-    distances = np.linspace(0, distance_km, num=100)
-    intersections = ray_tracing((point1['lat'], point1['lon']), (point2['lat'], point2['lon']), elevations, distances)
+    # Draw a line between Point 1 and Point 2
+    folium.PolyLine(locations=[[point1['lat'], point1['lon']], [point2['lat'], point2['lon']]], color="red", weight=2, opacity=0.8).add_to(m)
 
-    # Debugging output for intersections
-    if st.session_state.debug_mode:
-        st.write("Intersections found:", intersections)
-
-    # Plot intersections on the map
-    for (x, y) in intersections:
-        if st.session_state.debug_mode:
-            st.write("Intersections found:", x,y)        # Convert distance back to latitude and longitude
-        frac = x / distance_km
-        lat = point1['lat'] + frac * (point2['lat'] - point1['lat'])
-        lon = point1['lon'] + frac * (point2['lon'] - point1['lon'])
-        folium.CircleMarker([lat, lon], radius=5, color='green', fill=True, fill_opacity=0.6).add_to(m)
+    # Create the cross-section plot
+    fig, ax = plt.subplots(figsize=(15, 7))
 
     # Plot elevation profile
-    if st.session_state.debug_mode:
-        st.write("fig, ax = plt.subplots(figsize=(15, 7))")
-    fig, ax = plt.subplots(figsize=(15, 7))
     ax.plot(np.linspace(0, distance_km, num=100), elevations, color='blue', label='Elevation Profile')
 
-    if st.session_state.debug_mode:
-        st.write("    # Draw rays")
-    # Draw rays
-    for (x, y) in intersections:
-        if st.session_state.debug_mode:
-            st.write("ax.plot([0, x], [point1['height'], y], color='black', alpha=0.5)")
-        ax.plot([0, x], [point1['height'], y], color='black', alpha=0.5)
+    # Get the height of Point 1 and Point 2
+    p1_elevation = point1['height'] + elevation_data.get_elevation(point1['lat'], point1['lon'])
+    p2_elevation = point2['height'] + elevation_data.get_elevation(point2['lat'], point2['lon'])
 
-    ax.set_title('Elevation Profile with Rays')
+    st.write(f"Point 1 elevation: {p1_elevation:.2f} m")
+    st.write(f"Point 2 elevation: {p2_elevation:.2f} m")
+
+    # Draw the line between Point 1 and Point 2
+    ax.plot([0, distance_km], [p1_elevation, p2_elevation], color='black', label='Line from Point 1 to Point 2')
+
+    ax.set_title('Elevation Profile')
     ax.set_xlabel('Distance (km)')
     ax.set_ylabel('Elevation (m)')
     ax.grid()
     ax.legend()
-    if st.session_state.debug_mode:
-        st.write(" # Display the Folium map")
+
     # Display the Folium map
     st_folium(m, width=700, height=500)
 
-    if st.session_state.debug_mode:
-        st.write("# Folium map displayed, now Display the matplotlib figure")
     # Display the matplotlib figure
     st.pyplot(fig)
-    if st.session_state.debug_mode:
-        st.write("# Displayed the matplotlib figure")
+
     st.write("plot_cross_section function completed.")
