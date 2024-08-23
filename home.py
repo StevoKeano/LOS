@@ -1,7 +1,6 @@
 ﻿import streamlit as st
 import folium
 from streamlit_folium import st_folium
-import srtm
 import json
 import os
 from los_analysis import line_of_sight, plot_cross_section
@@ -32,7 +31,7 @@ def main():
     if 'debug_mode' not in st.session_state:
         st.session_state.debug_mode = False
     if 'analysis_done' not in st.session_state:
-        st.session_state.analysis_done = False  # Ensure this is initialized
+        st.session_state.analysis_done = False
     if 'point1' not in st.session_state:
         st.session_state.point1 = last_settings['point1']
     if 'point2' not in st.session_state:
@@ -121,10 +120,14 @@ def main():
             st.write("Elevation Data:", st.session_state.elevation_data)
             st.write("Line of Sight Result:", st.session_state.los_result)
 
-        # Call plot_cross_section only if it hasn't been called before
-        if not hasattr(st.session_state, 'plot_cross_section_called'):
-            plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
-            st.session_state.plot_cross_section_called = True  # Set flag to indicate it has been called
+        # Debugging before calling plot_cross_section
+        if st.session_state.debug_mode:
+            st.write("Calling plot_cross_section...")
+            st.write("Point 1 State:", st.session_state.point1)
+            st.write("Point 2 State:", st.session_state.point2)
+            st.write("Elevation Data State:", st.session_state.elevation_data)
+
+        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
