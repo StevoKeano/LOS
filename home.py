@@ -1,11 +1,12 @@
 ﻿import streamlit as st
 import folium
 from streamlit_folium import st_folium
-import srtm
 import json
 import os
+import numpy as np
+import uuid  # For generating unique keys
 from los_analysis import line_of_sight, plot_cross_section
-from utils import get_elevation_data
+from utils import get_elevation_data, haversine_distance
 
 def load_last_settings():
     """Load the last used settings from a JSON file."""
@@ -23,7 +24,7 @@ def save_settings(settings):
         json.dump(settings, f)
 
 def main():
-    st.title("Line of Sight Analysis")
+    st.title("Line of Sight Analysis")  # Static component
 
     # Load last settings
     last_settings = load_last_settings()
@@ -39,38 +40,41 @@ def main():
         st.session_state.point2 = last_settings['point2']
     if 'elevation_data' not in st.session_state:  # Initialize elevation_data in session state
         st.session_state.elevation_data = None
+    if 'map' not in st.session_state:  # Initialize map in session state
+        # Create the map only if it doesn't exist
+        map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
+                      (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
+        st.session_state.map = folium.Map(location=map_center, zoom_start=12)
+
+        # Add markers for Point 1 and Point 2
+        folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
+                      popup='Point 1', icon=folium.Icon(color='red')).add_to(st.session_state.map)
+        folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
+                      popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
+
+    # Display the map
+    st_folium(st.session_state.map, width=700, height=500)
 
     # Debug mode toggle
     st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode)
 
     # Radio buttons to select which point to edit
-    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"))
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key=str(uuid.uuid4()))
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
         st.subheader("Point 1")
-        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1")
-        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1")
-        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1")
+        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key=str(uuid.uuid4()))
+        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key=str(uuid.uuid4()))
+        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key=str(uuid.uuid4()))
     else:
         st.subheader("Point 2")
-        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2")
-        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
-        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
-
-    # Show map with markers for Point 1 and Point 2
-    map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
-                  (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
-    m = folium.Map(location=map_center, zoom_start=12)
-
-    # Add markers for Point 1 and Point 2
-    folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
-                  popup='Point 1', icon=folium.Icon(color='red')).add_to(m)
-    folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
-                  popup='Point 2', icon=folium.Icon(color='blue')).add_to(m)
+        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key=str(uuid.uuid4()))
+        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key=str(uuid.uuid4()))
+        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key=str(uuid.uuid4()))
 
     # Capture mouse click coordinates
-    clicked_coords = st_folium(m, width=700, height=500, returned_objects=["last_clicked"])
+    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"])
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
@@ -108,11 +112,15 @@ def main():
     if st.session_state.analysis_done:
         st.subheader("Analysis Results")
         st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
+        
+        # Call plot_cross_section to visualize the results
         plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")
-            # Add your debug output here
+            st.write("Analysis completed.")
+            st.write("Elevation Data:", st.session_state.elevation_data)
+            st.write("Line of Sight Result:", st.session_state.los_result)
 
 if __name__ == "__main__":
     main()
