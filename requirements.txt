@@ -1,9 +1,12 @@
 streamlit==1.20.0
 numpy==1.23.5
 matplotlib==3.6.2
-cartopy==0.20.2  # Trying a different version
+cartopy==0.18.0  # Using an older, potentially more stable version
 folium==0.14.0
 streamlit-folium==0.7.0
 srtm.py==0.3.7
 tqdm==4.64.1
-setuptools>=65.0.0,<68.0.0  # Ensure a compatible version of setuptools
+setuptools==58.0.0  # Specifying a version known to work with many packages
+shapely  # Dependency for cartopy
+pyshp  # Dependency for cartopy
+six  # Dependency for cartopy
