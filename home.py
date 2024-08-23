@@ -41,6 +41,7 @@ def main():
         st.session_state.elevation_data = None
 
     # Debug mode toggle
+    # Create the checkbox and assign its value to session state directly
     st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
 
     # Radio buttons to select which point to edit
