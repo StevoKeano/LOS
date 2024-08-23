@@ -122,12 +122,15 @@ def main():
             st.write("Elevation Data:", st.session_state.elevation_data)
             st.write("Line of Sight Result:", st.session_state.los_result)
 
-        # Check if the map already exists in session state
-        if 'map' not in st.session_state:
-            st.session_state.map = m  # Store the created map in session state
+        # Debugging before calling plot_cross_section
+        if st.session_state.debug_mode:
+            st.write("Calling plot_cross_section...")
+            st.write("Point 1 State:", st.session_state.point1)
+            st.write("Point 2 State:", st.session_state.point2)
+            st.write("Elevation Data State:", st.session_state.elevation_data)
 
-        # Display the stored map
-        st_folium(st.session_state.map, width=700, height=500)
+        # Call plot_cross_section
+        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
