@@ -49,14 +49,14 @@ def main():
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
         st.subheader("Point 1")
-        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1_unique")
-        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1_unique")
-        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1_unique")
+        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1")
+        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1")
+        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1")
     else:
         st.subheader("Point 2")
-        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2_unique")
-        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2_unique")
-        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2_unique")
+        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2")
+        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
+        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
     # Show map with markers for Point 1 and Point 2
     map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
