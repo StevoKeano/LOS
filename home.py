@@ -41,7 +41,7 @@ def main():
         st.session_state.elevation_data = None
 
     # Debug mode toggle
-    st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
+    st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
 
     # Radio buttons to select which point to edit
     point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
@@ -88,6 +88,12 @@ def main():
 
     # Button to generate analysis
     if st.button("Generate Analysis", key="generate_analysis"):  # Optional key for button
+        # Debugging output before analysis
+        if st.session_state.debug_mode:
+            st.write("Generating analysis...")
+            st.write("Point 1:", st.session_state.point1)
+            st.write("Point 2:", st.session_state.point2)
+
         # Perform line of sight analysis
         st.session_state.elevation_data = get_elevation_data()  # Store elevation data in session state
         los_result = line_of_sight(st.session_state.point1['lat'], st.session_state.point1['lon'], 
@@ -108,15 +114,20 @@ def main():
     if st.session_state.analysis_done:
         st.subheader("Analysis Results")  # Static component
         st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
+        
+        # Debugging output after analysis
+        if st.session_state.debug_mode:
+            st.write("Analysis completed.")
+            st.write("Elevation Data:", st.session_state.elevation_data)
+            st.write("Line of Sight Result:", st.session_state.los_result)
+
         plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
-            st.write("Debug Mode is ON")  # Indicate that debug mode is active
-            st.write("Point 1:", st.session_state.point1)
-            st.write("Point 2:", st.session_state.point2)
-            st.write("Elevation Data:", st.session_state.elevation_data)
-            st.write("Analysis Result:", st.session_state.los_result)
+            st.write("Debug Mode is ON")
+            st.write("Current Session State:")
+            st.write(st.session_state)
 
 if __name__ == "__main__":
     main()
