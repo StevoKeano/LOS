@@ -114,7 +114,7 @@ def main():
         st.write(f"Line of Sight: {'Clear' if st.session_state.los_result else 'Obstructed'}")
         
         # Call plot_cross_section to visualize the results
-        plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
+       # plot_cross_section(st.session_state.point1, st.session_state.point2, st.session_state.elevation_data)
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")
