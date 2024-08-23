@@ -97,18 +97,23 @@ def plot_cross_section(point1, point2, elevation_data):
 
     # Plot intersections on the map
     for (x, y) in intersections:
-        # Convert distance back to latitude and longitude
+        if st.session_state.debug_mode:
+            st.write("Intersections found:", x,y)        # Convert distance back to latitude and longitude
         frac = x / distance_km
         lat = point1['lat'] + frac * (point2['lat'] - point1['lat'])
         lon = point1['lon'] + frac * (point2['lon'] - point1['lon'])
         folium.CircleMarker([lat, lon], radius=5, color='green', fill=True, fill_opacity=0.6).add_to(m)
 
     # Plot elevation profile
+    if st.session_state.debug_mode:
+        st.write("fig, ax = plt.subplots(figsize=(15, 7))")
     fig, ax = plt.subplots(figsize=(15, 7))
     ax.plot(np.linspace(0, distance_km, num=100), elevations, color='blue', label='Elevation Profile')
 
     # Draw rays
     for (x, y) in intersections:
+        if st.session_state.debug_mode:
+            st.write("ax.plot([0, x], [point1['height'], y], color='black', alpha=0.5)")
         ax.plot([0, x], [point1['height'], y], color='black', alpha=0.5)
 
     ax.set_title('Elevation Profile with Rays')
