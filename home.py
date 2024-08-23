@@ -39,17 +39,6 @@ def main():
         st.session_state.point2 = last_settings['point2']
     if 'elevation_data' not in st.session_state:  # Initialize elevation_data in session state
         st.session_state.elevation_data = None
-    if 'map' not in st.session_state:  # Initialize map in session state
-        # Create the map only if it doesn't exist
-        map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
-                      (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
-        st.session_state.map = folium.Map(location=map_center, zoom_start=12)
-
-        # Add markers for Point 1 and Point 2
-        folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
-                      popup='Point 1', icon=folium.Icon(color='red')).add_to(st.session_state.map)
-        folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
-                      popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
 
     # Debug mode toggle
     st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode)
@@ -69,8 +58,19 @@ def main():
         st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
+    # Show map with markers for Point 1 and Point 2
+    map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
+                  (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
+    m = folium.Map(location=map_center, zoom_start=12)
+
+    # Add markers for Point 1 and Point 2
+    folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
+                  popup='Point 1', icon=folium.Icon(color='red')).add_to(m)
+    folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
+                  popup='Point 2', icon=folium.Icon(color='blue')).add_to(m)
+
     # Capture mouse click coordinates
-    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"], key="last_clicked")
+    clicked_coords = st_folium(m, width=700, height=500, returned_objects=["last_clicked"], key="last_clicked")
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
@@ -79,6 +79,7 @@ def main():
             lat = last_clicked.get("lat")
             lon = last_clicked.get("lng")
             if lat is not None and lon is not None:  # Ensure lat and lon are valid
+                # Update the selected point based on the current selection
                 if point_selection == "Point 1":
                     st.session_state.point1['lat'] = lat
                     st.session_state.point1['lon'] = lon
