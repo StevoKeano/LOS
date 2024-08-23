@@ -126,7 +126,9 @@ def main():
         # Update the existing map with new points or information
         if st.session_state.map is not None:
             # Clear previous markers if necessary
-            st.session_state.map = folium.Map(location=map_center, zoom_start=12)  # Reset map if needed
+            st.session_state.map = folium.Map(location=[(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
+                                                         (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2], 
+                                                zoom_start=12)  # Reset map if needed
             folium.Marker([st.session_state.point1['lat'], st.session_state.point1['lon']], 
                           popup='Point 1', icon=folium.Icon(color='red')).add_to(st.session_state.map)
             folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 

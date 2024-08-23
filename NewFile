@@ -1,0 +1,204 @@
+﻿/home/adminuser/venv/lib/python3.11/site-packages/streamlit/runtime/scriptru  
+
+  nner/script_runner.py:565 in _run_script                                      
+
+                                                                                
+
+  /mount/src/los/home.py:145 in <module>                                        
+
+                                                                                
+
+    142 │   │   │   st.write(st.session_state)                                  
+
+    143                                                                         
+
+    144 if __name__ == "__main__":                                              
+
+  ❱ 145 │   main()                                                              
+
+    146                                                                         
+
+                                                                                
+
+  /mount/src/los/home.py:75 in main                                             
+
+                                                                                
+
+     72 │   │   st.session_state.point2['height'] = st.number_input("Height (m  
+
+     73 │                                                                       
+
+     74 │   # Capture mouse click coordinates                                   
+
+  ❱  75 │   clicked_coords = st_folium(st.session_state.map, width=700, height  
+
+     76 │                                                                       
+
+     77 │   # Update coordinates based on mouse click                           
+
+     78 │   if clicked_coords is not None and "last_clicked" in clicked_coords  
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit_folium/__init__.  
+
+  py:209 in st_folium                                                           
+
+                                                                                
+
+    206 │   │   if returned_objects is None or k in returned_objects            
+
+    207 │   }                                                                   
+
+    208 │                                                                       
+
+  ❱ 209 │   component_value = _component_func(                                  
+
+    210 │   │   script=leaflet,                                                 
+
+    211 │   │   html=html,                                                      
+
+    212 │   │   id=m_id,                                                        
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit/components/v1/co  
+
+  mponents.py:79 in __call__                                                    
+
+                                                                                
+
+     76 │   │   **kwargs,                                                       
+
+     77 │   ) -> Any:                                                           
+
+     78 │   │   """An alias for create_instance."""                             
+
+  ❱  79 │   │   return self.create_instance(*args, default=default, key=key, *  
+
+     80 │                                                                       
+
+     81 │   @gather_metrics("create_instance")                                  
+
+     82 │   def create_instance(                                                
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit/runtime/metrics_  
+
+  util.py:311 in wrapped_func                                                   
+
+                                                                                
+
+    308 │   │   │   │   # the telemetry never causes any issues.                
+
+    309 │   │   │   │   _LOGGER.debug("Failed to collect command telemetry", e  
+
+    310 │   │   try:                                                            
+
+  ❱ 311 │   │   │   result = non_optional_func(*args, **kwargs)                 
+
+    312 │   │   finally:                                                        
+
+    313 │   │   │   # Activate tracking again if command executes without any   
+
+    314 │   │   │   if ctx:                                                     
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit/components/v1/co  
+
+  mponents.py:222 in create_instance                                            
+
+                                                                                
+
+    219 │   │   dg = streamlit._main                                            
+
+    220 │   │                                                                   
+
+    221 │   │   element = Element()                                             
+
+  ❱ 222 │   │   return_value = marshall_component(dg, element)                  
+
+    223 │   │   result = dg._enqueue(                                           
+
+    224 │   │   │   "component_instance", element.component_instance, return_v  
+
+    225 │   │   )                                                               
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit/components/v1/co  
+
+  mponents.py:193 in marshall_component                                         
+
+                                                                                
+
+    190 │   │   │   │   return ui_value                                         
+
+    191 │   │   │                                                               
+
+    192 │   │   │   ctx = get_script_run_ctx()                                  
+
+  ❱ 193 │   │   │   component_state = register_widget(                          
+
+    194 │   │   │   │   element_type="component_instance",                      
+
+    195 │   │   │   │   element_proto=element.component_instance,               
+
+    196 │   │   │   │   user_key=key,                                           
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit/runtime/state/wi  
+
+  dgets.py:163 in register_widget                                               
+
+                                                                                
+
+    160 │   │   callback_args=args,                                             
+
+    161 │   │   callback_kwargs=kwargs,                                         
+
+    162 │   )                                                                   
+
+  ❱ 163 │   return register_widget_from_metadata(metadata, ctx, widget_func_na  
+
+    164                                                                         
+
+    165                                                                         
+
+    166 def register_widget_from_metadata(                                      
+
+                                                                                
+
+  /home/adminuser/venv/lib/python3.11/site-packages/streamlit/runtime/state/wi  
+
+  dgets.py:196 in register_widget_from_metadata                                 
+
+                                                                                
+
+    193 │   │   if user_key not in ctx.widget_user_keys_this_run:               
+
+    194 │   │   │   ctx.widget_user_keys_this_run.add(user_key)                 
+
+    195 │   │   else:                                                           
+
+  ❱ 196 │   │   │   raise DuplicateWidgetID(                                    
+
+    197 │   │   │   │   _build_duplicate_widget_message(                        
+
+    198 │   │   │   │   │   widget_func_name if widget_func_name is not None e  
+
+    199 │   │   │   │   │   user_key,                                           
+
+────────────────────────────────────────────────────────────────────────────────
+
+DuplicateWidgetID: There are multiple widgets with the same 
+
+`key='9f196c2fe21d92fdd653ae3fb4da546e938945b1ce75a9183cf5f2dca6029b22'`.
+
+
+To fix this, please make sure that the `key` argument is unique for each
+
+widget you create.
