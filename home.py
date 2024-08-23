@@ -59,10 +59,12 @@ def main():
         st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
+    # Calculate the map center
+    map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
+                  (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
+
     # Show map with markers for Point 1 and Point 2
     if st.session_state.map is None:  # Create the map only if it doesn't exist
-        map_center = [(st.session_state.point1['lat'] + st.session_state.point2['lat']) / 2, 
-                      (st.session_state.point1['lon'] + st.session_state.point2['lon']) / 2]
         st.session_state.map = folium.Map(location=map_center, zoom_start=12)
 
         # Add markers for Point 1 and Point 2
@@ -123,7 +125,7 @@ def main():
             st.write("Elevation Data:", st.session_state.elevation_data)
             st.write("Line of Sight Result:", st.session_state.los_result)
 
-        # Update the map with new points or information
+        # Update the existing map with the new points
         if st.session_state.map is not None:
             # Clear previous markers if necessary
             st.session_state.map = folium.Map(location=map_center, zoom_start=12)  # Reset map if needed
