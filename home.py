@@ -59,19 +59,19 @@ def main():
     st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode)
 
     # Radio buttons to select which point to edit
-    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key=str(uuid.uuid4()))
+    point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="Select_point12"))
 
     # Coordinate Picker for Point 1 and Point 2
     if point_selection == "Point 1":
         st.subheader("Point 1")
-        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key=str(uuid.uuid4()))
-        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key=str(uuid.uuid4()))
-        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key=str(uuid.uuid4()))
+        st.session_state.point1['lat'] = st.number_input("Latitude", value=st.session_state.point1['lat'], key="lat1")
+        st.session_state.point1['lon'] = st.number_input("Longitude", value=st.session_state.point1['lon'], key="lon1")
+        st.session_state.point1['height'] = st.number_input("Height (m)", value=st.session_state.point1['height'], key="height1")
     else:
         st.subheader("Point 2")
-        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key=str(uuid.uuid4()))
-        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key=str(uuid.uuid4()))
-        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key=str(uuid.uuid4()))
+        st.session_state.point2['lat'] = st.number_input("Latitude", value=st.session_state.point2['lat'], key="lat2")
+        st.session_state.point2['lon'] = st.number_input("Longitude", value=st.session_state.point2['lon'], key="lon2")
+        st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
     # Capture mouse click coordinates
     clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"])
