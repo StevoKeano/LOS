@@ -128,7 +128,7 @@ def main():
         # Update the existing map with the new points
         if st.session_state.map is not None:
             # Clear previous markers if necessary
-             if st.session_state.debug_mode:
+            if st.session_state.debug_mode:
                 st.write("            # Clear previous markers if necessary")
             st.session_state.map = folium.Map(location=map_center, zoom_start=12)  # Reset map if needed
             if st.session_state.debug_mode:
