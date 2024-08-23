@@ -6,7 +6,17 @@ import os
 import uuid  # For generating unique keys
 from los_analysis import line_of_sight, plot_cross_section
 from utils import get_elevation_data
-
+# Static component
+st.set_page_config(
+    page_title="Line of Sight Analysis.",
+    page_icon="https://photos.app.goo.gl/eT8cFBTt6j5hvjV89",
+    layout="wide",
+    initial_sidebar_state="expanded",
+    menu_items={
+        'Get Help': 'https://lineofsite.streamlit.app',
+        'Report a bug': "https://github.com/StevoKeano/LOS/issues/1",
+        'About': "# This is an *extremely* cool app! zoom, click for pt 1, change to point 2, click pt 2. scroll down clk generate analysis"}
+)
 def load_last_settings():
     """Load the last used settings from a JSON file."""
     if os.path.exists('last_settings.json'):
