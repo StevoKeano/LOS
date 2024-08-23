@@ -40,8 +40,7 @@ def main():
     if 'elevation_data' not in st.session_state:  # Initialize elevation_data in session state
         st.session_state.elevation_data = None
 
-    # Debug mode toggle
-    st.session_state.debug_mode = st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
+    st.checkbox("Debug Mode", value=st.session_state.debug_mode, key="debug_mode")
 
     # Radio buttons to select which point to edit
     point_selection = st.radio("Select Point to Edit", ("Point 1", "Point 2"), key="point_selection")
