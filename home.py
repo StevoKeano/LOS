@@ -74,7 +74,7 @@ def main():
         st.session_state.point2['height'] = st.number_input("Height (m)", value=st.session_state.point2['height'], key="height2")
 
     # Capture mouse click coordinates
-    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"])
+    clicked_coords = st_folium(st.session_state.map, width=700, height=500, returned_objects=["last_clicked"],key="last_clicked")
 
     # Update coordinates based on mouse click
     if clicked_coords is not None and "last_clicked" in clicked_coords:
