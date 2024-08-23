@@ -139,9 +139,12 @@ def main():
                 st.write("            folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)")
             folium.Marker([st.session_state.point2['lat'], st.session_state.point2['lon']], 
                           popup='Point 2', icon=folium.Icon(color='blue')).add_to(st.session_state.map)
-
+            if st.session_state.debug_mode:
+                st.write("            # Display the updated map")
             # Display the updated map
             st_folium(st.session_state.map, width=700, height=500)
+            if st.session_state.debug_mode:
+                st.write("successfully # Display the updated map")
 
         if st.session_state.debug_mode:
             st.subheader("Debug Information")  # Static component
