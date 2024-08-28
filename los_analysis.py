@@ -12,6 +12,7 @@ def line_of_sight(start_lat, start_lon, end_lat, end_lon, start_height, end_heig
         end_elev = elevation_data.get_elevation(end_lat, end_lon)
         
         if start_elev is None or end_elev is None:
+            st.write("start_elev is None or end_elev is None")
             return False
 
         distance = haversine_distance(start_lat, start_lon, end_lat, end_lon)
