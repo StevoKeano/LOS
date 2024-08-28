@@ -69,9 +69,15 @@ def plot_cross_section(point1, point2, elevation_data):
     # Plot elevation profile
     ax.plot(np.linspace(0, distance_km, num=100), elevations, color='blue', label='Elevation Profile')
 
+    elevation = elevation_data.get_elevation(point1['lat'], point1['lon'])
+    if elevation is None:
+         elevation = 0.0  # or some other default value
     # Get the height of Point 1 and Point 2
-    p1_elevation = point1['height'] + elevation_data.get_elevation(point1['lat'], point1['lon'])
-    p2_elevation = point2['height'] + elevation_data.get_elevation(point2['lat'], point2['lon'])
+    p1_elevation = point1['height'] + elevation
+    elevation =  elevation_data.get_elevation(point2['lat'], point2['lon']) 
+    if elevation is None:
+         elevation = 0.0  # or some other default value
+    p2_elevation = point2['height'] + elevation
 
     st.write(f"Point 1 elevation: {p1_elevation:.2f} m")
     st.write(f"Point 2 elevation: {p2_elevation:.2f} m")
