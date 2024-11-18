@@ -1,0 +1,142 @@
+import os
+import numpy as np
+import folium
+from fastkml import kml
+from scipy.interpolate import griddata
+import socket
+import webbrowser
+
+def read_kml(file_path):
+    with open(file_path, 'rb') as file:
+        doc = file.read()
+    k = kml.KML()
+    k.from_string(doc)
+    return k
+
+def extract_elevation(kml_data):
+    elevations = []
+    for feature in kml_data.features():
+        for placemark in feature.features():
+            if hasattr(placemark, 'geometry'):
+                coords = list(placemark.geometry.coords)
+                for coord in coords:
+                    # Convert elevation from meters to feet (1 meter = 3.28084 feet)
+                    elevation_feet = round(coord[2] * 3.28084)  # Round to nearest foot
+                    elevations.append((coord[0], coord[1], elevation_feet))
+    return elevations
+
+def create_contour_map(elevations, output_path):
+    longitudes = [e[0] for e in elevations]
+    latitudes = [e[1] for e in elevations]
+    z_values = [e[2] for e in elevations]
+
+    grid_lon = np.linspace(min(longitudes), max(longitudes), 100)
+    grid_lat = np.linspace(min(latitudes), max(latitudes), 100)
+    grid_z = griddata((longitudes, latitudes), z_values, (grid_lon[None, :], grid_lat[:, None]), method='cubic')
+
+    m = folium.Map(location=[np.mean(latitudes), np.mean(longitudes)], zoom_start=13)
+
+    contour_interval = 2
+    contour_levels = range(int(np.floor(min(z_values))), int(np.ceil(max(z_values))), contour_interval)
+
+    for level in contour_levels:
+        contours = np.argwhere(np.isclose(grid_z, level, atol=0.1))
+        if contours.size > 0:
+            for i in contours:
+                folium.Polygon(
+                    locations=[
+                        [grid_lat[i[0]], grid_lon[i[1]]],
+                        [grid_lat[i[0]], grid_lon[i[1]+1]],
+                        [grid_lat[i[0]+1], grid_lon[i[1]+1]],
+                        [grid_lat[i[0]+1], grid_lon[i[1]]],
+                    ],
+                    color='blue',
+                    fill=True,
+                    fill_opacity=0.5,
+                    popup=f'Elevation: {level} ft'
+                ).add_to(m)
+
+    m.save(output_path)
+    print(f"Contour map has been saved to {output_path}")
+
+def calculate_volume(elevations):
+    north_contour_elevation = 829
+    south_contour_elevation = 819
+
+    longitudes = np.array([e[0] for e in elevations])
+    latitudes = np.array([e[1] for e in elevations])
+    z_values = np.array([e[2] for e in elevations])
+
+    # Check for duplicates and remove them
+    unique_points = set(zip(longitudes, latitudes, z_values))
+    longitudes, latitudes, z_values = zip(*unique_points)
+
+    # Create a grid covering the bounding box of your elevation data
+    grid_lon = np.linspace(min(longitudes), max(longitudes), 50)  # Reduced number of points
+    grid_lat = np.linspace(min(latitudes), max(latitudes), 50)
+
+    print("Longitude Range:", min(longitudes), "to", max(longitudes))
+    print("Latitude Range:", min(latitudes), "to", max(latitudes))
+
+    # Interpolate elevation data
+    grid_z = griddata((longitudes, latitudes), z_values, (grid_lon[None, :], grid_lat[:, None]), method='linear')
+
+    # Check if interpolation worked
+    print("Interpolated Grid Z Values:", grid_z)
+
+    plane_z = np.linspace(north_contour_elevation, south_contour_elevation, len(grid_lat))
+
+    volume_cubic_feet = 0
+    for i in range(len(grid_lat) - 1):
+        for j in range(len(grid_lon) - 1):
+            cell_area = (grid_lon[j+1] - grid_lon[j]) * (grid_lat[i+1] - grid_lat[i])
+            height_diff = max(0, plane_z[i] - (grid_z[i][j] if not np.isnan(grid_z[i][j]) else 0))  # Handle nan
+            
+            print(f"Cell Area: {cell_area:.6f}, Height Diff: {height_diff:.6f}")
+            
+            volume_cubic_feet += height_diff * cell_area
+
+    volume_cubic_yards = volume_cubic_feet / 27.0
+
+    return volume_cubic_yards
+
+def find_unused_port():
+    """Find an unused port on localhost."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('localhost', 0))  
+        return s.getsockname()[1]  
+
+# Hardcoded file path for KML
+kml_file_path = '/storage/emulated/0/Download/Spicewood Split2.kml'
+
+# Specify the output path for the HTML contour map
+output_html_path = '/storage/emulated/0/Download/contourmap3.html'
+
+# Read KML data
+kml_data = read_kml(kml_file_path)
+
+# Extract elevation data from KML
+elevation_data = extract_elevation(kml_data)
+
+# Create and save the contour map
+create_contour_map(elevation_data, output_html_path)
+
+# Calculate volume between the plane and contoured surface
+volume_result = calculate_volume(elevation_data)
+print(f"Calculated Volume: {volume_result} cubic feet")
+
+# Check if the contour map HTML file exists
+if os.path.exists(output_html_path):
+    print(f"The file {output_html_path} exists.")
+    
+    port = find_unused_port()
+    
+    os.chdir('/storage/emulated/0/Download/')
+    
+    os.system(f'python3 -m http.server {port} &')  
+    
+    print(f"Serving files at http://localhost:{port}")
+    
+    webbrowser.open(f'http://localhost:{port}/contourmap3.html')
+else:
+    print(f"The file {output_html_path} does NOT exist.")
