@@ -6,8 +6,8 @@ from scipy.interpolate import griddata, NearestNDInterpolator
 import socket
 
 # Global variables for plane elevations
-NORTHERN_ELEVATION = 821  # Northern edge elevation in feet
-SOUTHERN_ELEVATION = 818   # Southern edge elevation in feet
+NORTHERN_ELEVATION = 821.15  # Northern edge elevation in feet
+SOUTHERN_ELEVATION = 820   # Southern edge elevation in feet
 
 # Define corner elevations based on global variables
 nw_corner_elevation = NORTHERN_ELEVATION - 4  # NW corner elevation
