@@ -6,8 +6,8 @@ from scipy.interpolate import griddata, NearestNDInterpolator
 import socket
 
 # Global variables for plane elevations
-NORTHERN_ELEVATION = 825  # Northern edge elevation in feet
-SOUTHERN_ELEVATION = 816   # Southern edge elevation in feet
+NORTHERN_ELEVATION = 822  # Northern edge elevation in feet
+SOUTHERN_ELEVATION = 817   # Southern edge elevation in feet
 
 # Define corner elevations based on global variables
 nw_corner_elevation = NORTHERN_ELEVATION - 4  # NW corner elevation
@@ -68,7 +68,7 @@ def create_contour_map(elevations, output_path):
     # Calculate volume between plane_z and grid_z
     volume_cells = (plane_z - grid_z) * cell_area_sqft  # Volume for each cell (in cubic feet)
     
-    total_volume = np.sum(volume_cells[volume_cells > 0])  # Sum positive volumes only
+    total_volume = np.sum(volume_cells[volume_cells != 0])  # Sum positive volumes only
 
     # Debugging output for volume calculation
     print("Max elevation in grid_z:", np.nanmax(grid_z))
@@ -76,7 +76,8 @@ def create_contour_map(elevations, output_path):
     print("Plane elevation at northern edge:", NORTHERN_ELEVATION)
     print("Plane elevation at southern edge:", SOUTHERN_ELEVATION)
     
-    print(f"Calculated total volume between contour and plane: {total_volume:.2f} cubic feet")
+    print(f"Calculated total volume between contour and plane: {total_volume/27:.2f} cubic yards")
+    print(f"Calculated total volume between contour and plane: {total_volume/27/27.5:.2f} truck loads at 27.5 cu yards per truck.")
 
     # Create a folium map centered around the average location
     m = folium.Map(location=[np.mean(latitudes), np.mean(longitudes)], zoom_start=13)
