@@ -1,10 +1,9 @@
-streamlit==1.20.0
-numpy==1.23.5
-matplotlib==3.6.2
-folium==0.14.0
-streamlit-folium==0.7.0
-srtm.py==0.3.7
-tqdm==4.64.1
-setuptools==58.0.0  # Specifying a version known to work with many packages
+streamlit
+numpy
+matplotlib
+folium
+streamlit-folium
+srtm.py
+tqdm
 pyproj>=3.0.0
 shapely>=1.6.4
