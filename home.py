@@ -8,6 +8,11 @@ from utils import get_elevation_data
 
 EDIT_MODES = ("Edit Point 1", "Edit Point 2", "Read Only (No Edit)")
 
+DEFAULT_SETTINGS = {
+    "point1": {"lat": 30.341325, "lon": -98.015857, "height": 10.0},
+    "point2": {"lat": 30.356805, "lon": -97.991695, "height": 15.0},
+}
+
 st.set_page_config(
     page_title="Line of Sight Analysis",
     page_icon="📡",
@@ -31,8 +36,8 @@ def load_last_settings():
         with open("last_settings.json", "r", encoding="utf-8") as f:
             return json.load(f)
     return {
-        "point1": {"lat": 30.3413, "lon": -98.014, "height": 10.0},
-        "point2": {"lat": 30.38, "lon": -97.97, "height": 10.0},
+        "point1": dict(DEFAULT_SETTINGS["point1"]),
+        "point2": dict(DEFAULT_SETTINGS["point2"]),
     }
 
 
