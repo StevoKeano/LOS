@@ -56,7 +56,11 @@ def sync_point_widget_keys(point_num: int, point_data: dict):
 
 def main():
     st.title("Line of Sight Analysis")
-    st.markdown("[ⓘ](https://github.com/StevoKeano/LOS)", help="https://github.com/StevoKeano/LOS")
+    st.markdown(
+        "[ⓘ](https://github.com/StevoKeano/LOS)",
+        help="https://github.com/StevoKeano/LOS",
+    )
+
     last_settings = load_last_settings()
 
     # Initialize session state variables
@@ -107,7 +111,18 @@ def main():
         (st.session_state.point1["lat"] + st.session_state.point2["lat"]) / 2,
         (st.session_state.point1["lon"] + st.session_state.point2["lon"]) / 2,
     ]
-    m = folium.Map(location=map_center, zoom_start=12)
+    m = folium.Map(location=map_center, zoom_start=12, tiles="OpenStreetMap")
+
+    folium.TileLayer(
+        tiles=(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/"
+            "World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        ),
+        attr="Esri",
+        name="Satellite",
+        overlay=False,
+        control=True,
+    ).add_to(m)
 
     folium.Marker(
         [st.session_state.point1["lat"], st.session_state.point1["lon"]],
@@ -131,13 +146,17 @@ def main():
         opacity=0.8,
     ).add_to(m)
 
+    folium.LayerControl().add_to(m)
+
     map_col, form_col = st.columns([1.3, 1])
 
     with map_col:
         if is_read_only:
             st.caption("Read Only mode active: map clicks will not change coordinates.")
         else:
-            st.caption(f"Click anywhere on the map to update **{edit_mode.replace('Edit ', '')}**.")
+            st.caption(
+                f"Click anywhere on the map to update **{edit_mode.replace('Edit ', '')}**."
+            )
 
         clicked_data = st_folium(
             m,
