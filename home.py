@@ -56,7 +56,7 @@ def sync_point_widget_keys(point_num: int, point_data: dict):
 
 def main():
     st.title("Line of Sight Analysis")
-
+    st.markdown("[ⓘ](https://github.com/StevoKeano/LOS)", help="https://github.com/StevoKeano/LOS")
     last_settings = load_last_settings()
 
     # Initialize session state variables
