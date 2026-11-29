@@ -29,3 +29,12 @@ A Streamlit web application for evaluating terrain line-of-sight clearance betwe
    ```powershell
    git clone [https://github.com/StevoKeano/LOS.git](https://github.com/StevoKeano/LOS.git)
    Set-Location .\LOS
+   Install dependencies:
+   ```
+
+PowerShell
+python -m pip install -r requirements.txt
+Run the Streamlit app:
+
+PowerShell
+streamlit run .\home.py
