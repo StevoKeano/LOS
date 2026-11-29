@@ -6,6 +6,7 @@ from streamlit_folium import st_folium
 from los_analysis import line_of_sight, plot_cross_section
 from utils import get_elevation_data
 
+APP_VERSION = "v0.1.0"
 EDIT_MODES = ("Edit Point 1", "Edit Point 2", "Read Only (No Edit)")
 
 DEFAULT_SETTINGS = {
@@ -251,6 +252,14 @@ def main():
             st.write("Point 1:", st.session_state.point1)
             st.write("Point 2:", st.session_state.point2)
             st.write("Line of Sight Result:", st.session_state.los_result)
+
+    st.divider()
+    st.caption(
+        f"Version `{APP_VERSION}` — Notice: When new versions are pushed to "
+        "[StevoKeano/LOS](https://github.com/StevoKeano/LOS), Streamlit "
+        "Community Cloud automatically rebuilds and updates; refresh your browser "
+        "tab if you still see an older build."
+    )
 
 
 if __name__ == "__main__":
